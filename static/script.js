@@ -152,29 +152,34 @@ async function sendData() {
 
     for (const pair in fifteenMinOdds) {
         if (fiveMinOdds[pair]) {
-            dataToSend.push({
-                isJapan,
+            dataToSend.push([
                 date,
-                location: selectedLocation,
-                gameNumber: selectedGameNumber,
+                selectedLocation,
+                selectedGameNumber,
                 pair,
-                fifteenMinRate: fifteenMinOdds[pair],
-                fiveMinRate: fiveMinOdds[pair]
-            });
+                fifteenMinOdds[pair],
+                fiveMinOdds[pair]
+            ]);
         }
     }
 
     try {
-        const response = await fetch('http://localhost:5000/submit', {
+        const response = await fetch('https://sheets.googleapis.com/v4/spreadsheets/16HdfVqJxCxLOnymSLReuVivMy5F_I9RryZyFe6fu-fA/values/sheet1!A1:F1:append?valueInputOption=RAW', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify(dataToSend)
+            body: JSON.stringify(
+                {
+                  "range": "sheet1!A1:F1",
+                  "majorDimension": "ROWS",
+                  "values": dataToSend
+                }
+            )
         });
 
         const result = await response.json();
-        document.getElementById('responseMessage').textContent = result.message;
+        document.getElementById('responseMessage').textContent = result.updates.updatedRows;
     } catch (error) {
         console.error('Error:', error);
         document.getElementById('responseMessage').textContent = 'Failed to submit data.';
